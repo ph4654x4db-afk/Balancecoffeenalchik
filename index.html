@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+<title>Меню | Balance Coffee · Нальчик</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --cream:#F7F1E6;
+    --sand:#F1E7D5;
+    --ink:#2C2316;
+    --muted:#9A8C74;
+    --line:#E6D9C2;
+    --accent:#8A6A45;
+    --accent-2:#A07E55;
+    --accent-soft:#EBE0CC;
+    --shadow:0 1px 0 rgba(44,35,22,.04), 0 16px 40px -26px rgba(44,35,22,.30);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;font-size:16px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent-soft)}
+
+  /* ---------- custom cursor ---------- */
+  .cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;will-change:transform}
+  .cursor-dot{width:7px;height:7px;background:var(--accent);margin:-3.5px 0 0 -3.5px;transition:opacity .2s}
+  .cursor-ring{width:38px;height:38px;border:1.5px solid var(--accent);margin:-19px 0 0 -19px;
+    transition:width .22s ease,height .22s ease,margin .22s ease,background-color .22s ease,border-color .22s ease,opacity .2s}
+  .cursor-ring.hover{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(138,106,69,.10);border-color:var(--accent-2)}
+  .cursor-ring.click{width:28px;height:28px;margin:-14px 0 0 -14px}
+  .cursor-dot.hide{opacity:0}
+  body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
+  @media (hover:none),(pointer:coarse){.cursor-dot,.cursor-ring{display:none!important}}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:18px;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:700;letter-spacing:-.01em}
+  .brand svg{width:22px;height:22px;flex:none}
+  .brand .city{color:var(--accent);font-weight:600}
+  .top-contacts{display:flex;align-items:center;gap:10px;font-size:14px}
+  .top-contacts .hours{color:var(--muted);font-weight:500}
+  .pill-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--ink);
+    font-weight:600;font-size:14px;transition:background .18s,color .18s,border-color .18s}
+  .pill-btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill-btn.solid:hover{background:var(--accent);border-color:var(--accent)}
+  .pill-btn.ghost:hover{background:var(--ink);color:#fff}
+  @media(max-width:760px){.top-contacts .hours{display:none}.topbar-in{padding:10px 16px;gap:10px}}
+
+  /* ---------- hero ---------- */
+  .hero{max-width:1120px;margin:18px auto 0;padding:54px 24px 40px;background:var(--cream);border:1px solid var(--line);border-radius:26px}
+  @media(max-width:760px){.hero{margin:12px;padding:40px 22px 32px;border-radius:20px}}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-2)}
+  .hero h1{font-family:"Bricolage Grotesque";font-weight:800;letter-spacing:-.03em;line-height:.9;font-size:clamp(52px,11vw,134px);margin:16px 0 0}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero-sub{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:24px;color:var(--muted);font-size:15px;font-weight:500}
+  .hero-sub b{color:var(--ink);font-weight:600}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .hero-actions .pill-btn{padding:12px 20px;font-size:15px}
+
+  /* ---------- category nav ---------- */
+  .catnav{position:sticky;top:57px;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:14px}
+  .catnav-in{max-width:1120px;margin:0 auto;padding:11px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .catnav-in::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--sand);
+    font-size:14px;font-weight:600;color:var(--muted);transition:all .18s;white-space:nowrap}
+  .chip:hover{color:var(--ink);border-color:var(--ink)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media(max-width:760px){.catnav{top:53px}}
+
+  /* ---------- sections ---------- */
+  main{max-width:1120px;margin:0 auto;padding:6px 24px 40px}
+  .sec{padding:44px 0 8px;scroll-margin-top:120px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+  .sec-head h2{font-family:"Bricolage Grotesque";font-weight:700;letter-spacing:-.02em;font-size:clamp(28px,4.5vw,42px);margin:0}
+  .sec-head .count{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
+
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  @media(max-width:760px){main{padding:6px 14px 40px}.menu-grid{grid-template-columns:1fr;gap:12px}}
+
+  .card{display:flex;gap:14px;align-items:center;background:var(--cream);border:1px solid var(--line);
+    border-radius:16px;padding:12px;transition:transform .16s ease, box-shadow .16s ease, border-color .16s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--accent-2)}
+  .thumb{width:74px;height:74px;flex:none;border-radius:12px;overflow:hidden;background:var(--paper);
+    border:1px solid var(--line);display:grid;place-items:center;color:var(--accent)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb svg{width:34px;height:34px;opacity:.9}
+  .info{flex:1;min-width:0}
+  .info .nm{font-weight:600;color:var(--ink);line-height:1.3}
+  .info .note{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--accent);
+    border:1px solid var(--accent-soft);background:#fff;padding:1px 7px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+  .info .pr{margin-top:6px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .info .pr .cur{color:var(--accent-2);font-weight:600}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(14px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .6s ease, transform .6s ease}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--cream);color:var(--ink);margin-top:24px;border-top:1px solid var(--line)}
+  .foot-in{max-width:1120px;margin:0 auto;padding:54px 24px 40px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:36px}
+  footer h3{font-family:"Bricolage Grotesque";font-weight:700;font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+  footer .lead{color:var(--muted);max-width:32ch}
+  .foot-col h4{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600}
+  .foot-col a,.foot-col p{display:block;color:var(--ink);margin:0 0 10px;font-weight:500;transition:color .16s}
+  .foot-col a:hover{color:var(--accent)}
+  .wifi{margin-top:6px;padding:14px 16px;border:1px dashed var(--accent-2);border-radius:12px;background:var(--sand)}
+  .wifi .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .wifi .code{font-family:"Bricolage Grotesque";font-weight:700;font-size:22px;letter-spacing:.04em;margin-top:4px;color:var(--ink)}
+  .cities{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .cities a{padding:7px 13px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:14px;font-weight:600;margin:0}
+  .cities a:hover{border-color:var(--accent);color:var(--accent)}
+  .foot-bottom{border-top:1px solid var(--line);color:var(--muted);font-size:13px;max-width:1120px;margin:0 auto;
+    padding:18px 24px 30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media(max-width:760px){.foot-in{grid-template-columns:1fr;gap:30px;padding:40px 16px 30px}.foot-bottom{padding:18px 16px 30px}}
+</style>
+</head>
+<body>
+
+<div class="cursor-ring" id="ring" aria-hidden="true"></div>
+<div class="cursor-dot" id="dot" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" data-cur>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 21c5-3 8-7 8-12 0-3-2-6-2-6-3 1-5 3-6 6-1-3-3-5-6-6 0 0-2 3-2 6 0 5 3 9 8 12Z" stroke="#8A6A45" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 21V9" stroke="#8A6A45" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Balance Coffee <span class="city">· Нальчик</span>
+    </a>
+    <div class="top-contacts">
+      <span class="hours">Доставка 8:00–23:00</span>
+      <a class="pill-btn ghost" href="https://t.me/+79280818632" target="_blank" rel="noopener" data-cur>Telegram</a>
+      <a class="pill-btn solid" href="tel:+79280818632" data-cur>Позвонить</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <span class="eyebrow"><span class="dot"></span> Спешелти-кофейня · меню</span>
+  <h1>Balance<br><em>Coffee</em></h1>
+  <div class="hero-sub">
+    <span><b>Нальчик</b> · доставка с <b>8:00 до 23:00</b></span>
+    <span>Кофе · завтраки · десерты · мерч</span>
+  </div>
+  <div class="hero-actions">
+    <a class="pill-btn solid" href="tel:+79280818632" data-cur>Позвонить · +7 928 081-86-32</a>
+    <a class="pill-btn ghost" href="https://t.me/+79280818632" target="_blank" rel="noopener" data-cur>Написать в Telegram</a>
+  </div>
+</section>
+
+<nav class="catnav" aria-label="Категории меню">
+  <div class="catnav-in" id="catnav"></div>
+</nav>
+
+<main id="menu"></main>
+
+<footer>
+  <div class="foot-in">
+    <div>
+      <h3>Заходите за балансом</h3>
+      <p class="lead">Доставка работает каждый день с 8:00 до 23:00. Звоните или пишите в Telegram — соберём заказ.</p>
+      <div class="wifi">
+        <div class="lbl">Пароль от Wi-Fi</div>
+        <div class="code">888888888</div>
+        <div class="lbl" style="margin-top:4px">9 восьмёрок</div>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4>Контакты</h4>
+      <a href="tel:+79280818632" data-cur>+7 928 081-86-32</a>
+      <a href="https://t.me/+79280818632" target="_blank" rel="noopener" data-cur>Telegram</a>
+      <a href="https://forms.gle/fQSGiBJVAwKQsS949" target="_blank" rel="noopener" data-cur>Вакансии</a>
+      <a href="https://balancecoffee.ru/feedback" target="_blank" rel="noopener" data-cur>Оставить отзыв</a>
+    </div>
+    <div class="foot-col">
+      <h4>Другие города</h4>
+      <div class="cities">
+        <a href="https://balancecoffee.ru/" target="_blank" rel="noopener" data-cur>Самара</a>
+        <a href="https://balancecoffee.ru/vladikavkaz" target="_blank" rel="noopener" data-cur>Владикавказ</a>
+        <a href="https://balancecoffee.ru/stavropol" target="_blank" rel="noopener" data-cur>Ставрополь</a>
+        <a href="https://balancecoffee.ru/rostov" target="_blank" rel="noopener" data-cur>Ростов-на-Дону</a>
+        <a href="https://balancecoffee.ru/sochi1" target="_blank" rel="noopener" data-cur>Сочи</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© Balance Coffee · Нальчик</span>
+    <span>Меню может обновляться. Уточняйте наличие при заказе.</span>
+  </div>
+</footer>
+
+<script>
+const MENU = [
+  { id:"napitki", title:"Напитки", items:[
+    {n:"Эспрессо классик",p:"230"},{n:"Эспрессо спешл",p:"260"},
+    {n:"Фильтр-кофе классик",p:"230 / 260 / 310"},{n:"Фильтр-кофе спешл",p:"250 / 280 / 340"},
+    {n:"Фильтр яблоко-лайм",p:"390"},{n:"Фильтр черника",p:"350"},
+    {n:"Капучино 200/300",p:"250 / 290"},{n:"Американо",p:"240 / 290"},{n:"Воронка V-60",p:"290"},
+    {n:"Сенча 300/500",p:"200 / 300"},{n:"Золотые Брови 300/500",p:"200 / 300"},{n:"Эрл Грей 300/500",p:"200 / 300"},
+    {n:"Облепиховый 300/500",p:"300 / 450"},{n:"Имбирно-лимонный 300/500",p:"300 / 450"},{n:"Ягодный Пуэр 300/500",p:"300 / 400"},
+    {n:"Малиновый",p:"320 / 450"},{n:"Айс Латте",p:"290 / 360"},{n:"Латте",p:"290 / 360"},
+    {n:"Латте карамель-розовая соль",p:"380"},{n:"Матча-латте банан",p:"410"},{n:"Латте гречиха",p:"390"},
+    {n:"Флэт Уайт",p:"260"},{n:"Раф",p:"380"},{n:"Раф Миндаль",p:"420"},{n:"Раф Малина",p:"420"},
+    {n:"Баланс Брю Гранат Холодный",p:"300 / 360"},{n:"Баланс Брю Гранат Горячий",p:"300 / 360"},
+    {n:"Манго-Маракуйя",p:"300 / 380"},{n:"Личи-гранат",p:"300 / 390"},
+    {n:"Ваниль",p:"350"},{n:"Ваниль-Банан",p:"350"},{n:"Шоколад",p:"350"},{n:"Шоколад-банан",p:"350"},
+    {n:"Протеиновый шейк фисташка-банан",p:"490"},{n:"Фраппе",p:"370"},{n:"Кофе-миндаль",p:"450"},
+    {n:"Какао 200/300",p:"240 / 290"},{n:"Горячий шоколад",p:"340"},
+    {n:"Айс Матча Латте",p:"340 / 400"},{n:"Матча Латте",p:"340 / 400"},{n:"Матча-тоник яблоко-ментол",p:"360"},
+    {n:"Латте ментол-черника",p:"330 / 380"},{n:"Бамбл апельсин на соке",p:"330 / 430"},{n:"Бамбл апельсин на фреше",p:"490 / 590"},
+    {n:"Батч брю с колой",p:"300 / 370"},{n:"Эспрессо-Тоник",p:"330 / 395"},{n:"Эспрессо-Тоник Черника 300",p:"330 / 395"},
+    {n:"Колд брю сочный гранат",p:"350"},{n:"Колд брю чёрная смородина",p:"350"},{n:"Колд брю лайм",p:"350"},
+    {n:"Фреш апельсиновый",p:"300"},{n:"Фреш микс (грейпфрут/гранат/апельсин)",p:"300"},
+    {n:"Вода Balance с газом",p:"150"},{n:"Вода Balance без газа",p:"150"},
+    {n:"Coca Cola",p:"270"},{n:"Coca Cola Zero",p:"270"},
+    {n:"Lapochka дыня-мята",p:"250"},{n:"Lapochka гуава-лайм",p:"250"},{n:"Lapochka вишня-кола",p:"250"},
+  ]},
+  { id:"zavtraki", title:"Завтраки", items:[
+    {n:"Завтрак Balance",p:"580",note:"До 16:00"},{n:"Белковый завтрак",p:"580",note:"До 16:00"},
+    {n:"Фермерский завтрак",p:"520",note:"До 16:00"},{n:"Роти с сёмгой, авокадо и творожным сыром",p:"520",note:"До 16:00"},
+    {n:"Бриошь с сёмгой, яйцом и гуакамоле",p:"590",note:"До 16:00"},{n:"Овсяная каша с бананом и миндальной пастой",p:"250",note:"До 16:00"},
+    {n:"Венская вафля с шоколадом, бананом и ягодами",p:"420",note:"До 16:00"},{n:"Кураговая каша",p:"320"},
+    {n:"Рисовая каша на кокосовом молоке пп",p:"340"},{n:"Гранола с творогом и брусникой",p:"350"},
+    {n:"Гранола с йогуртом, манго и семенами чиа пп",p:"350"},{n:"Сырники со сметаной",p:"350"},
+  ]},
+  { id:"lanchi", title:"Ланчи", items:[
+    {n:"Птитим с креветками",p:"490"},{n:"Киноа с сочной курицей, картофелем и спаржей",p:"440"},
+    {n:"Пюре с курицей по-строгановски",p:"395"},{n:"Казаречче с курицей и вялеными томатами",p:"480"},
+  ]},
+  { id:"sendvichi", title:"Сэндвичи", items:[
+    {n:"Бейгл с индейкой",p:"330"},{n:"Бейгл с курицей",p:"330"},{n:"Чиабатта с филе курицы и моцареллой",p:"370"},
+    {n:"Панини с говядиной и соусом чипотле",p:"390"},{n:"Ролл с курочкой",p:"320"},{n:"Ролл с креветками",p:"340"},
+    {n:"Ролл с индейкой",p:"330"},{n:"Гриль Чиз с говядиной",p:"320"},
+  ]},
+  { id:"salaty", title:"Салаты", items:[
+    {n:"Салат Цезарь с курицей",p:"360"},{n:"Поке-боул с курицей и бататом",p:"410"},{n:"Поке-боул с курицей и булгуром",p:"480"},
+  ]},
+  { id:"sneki", title:"Снеки", items:[
+    {n:"Батончик Raw Life банан",p:"200"},{n:"Батончик Raw Life кокос-миндаль",p:"200"},
+    {n:"Gloriss ананас-апельсин",p:"130"},{n:"Gloriss три шоколада",p:"130"},{n:"Gloriss тропик",p:"130"},
+    {n:"Манго",p:"230"},{n:"Миндаль",p:"250"},{n:"Финики",p:"270"},
+    {n:"Шоколад белый с фундуком",p:"210"},{n:"Шоколад молочный",p:"220"},{n:"Шоколад молочный без сахара",p:"220"},{n:"Шоколад тёмный с малиной",p:"220"},
+  ]},
+  { id:"deserty", title:"Десерты", items:[
+    {n:"Шоколадный торт",p:"350"},{n:"Пирожное картошка",p:"190"},{n:"Клубничный чизкейк",p:"350"},
+    {n:"ПП кекс манго-кокос",p:"390"},{n:"ПП кекс малина-фисташка",p:"390"},{n:"Японский рулет",p:"320"},
+    {n:"Круассан миндальный",p:"330"},{n:"Круассан смородина-ваниль",p:"330"},{n:"Булка с маком",p:"230"},{n:"Булка с корицей",p:"230"},
+    {n:"Шоколадное печенье",p:"160"},{n:"Миндальное печенье",p:"190"},{n:"ПП шоколад брусок — миндаль",p:"200"},
+    {n:"Вишнёвый пирог пп",p:"390"},{n:"Яблочный пирог пп",p:"390"},{n:"Карамельный чизкейк",p:"330"},
+    {n:"Моти банан",p:"190"},{n:"Моти малина",p:"190"},{n:"Сан Себастьян",p:"350"},{n:"Тирамису",p:"350"},
+    {n:"Сметанник",p:"290"},{n:"Брауни",p:"400"},{n:"Морковный кекс",p:"230"},{n:"Трубочка со сгущёнкой",p:"190"},
+  ]},
+  { id:"merch", title:"Мерч", items:[
+    {n:"Кружки керамические Balance Coffee 220 мл",p:"1200"},{n:"Кружки керамические Balance Coffee 300 мл",p:"1300"},
+    {n:"Кружки керамические Balance Coffee 300 мл с ручкой",p:"1650"},
+    {n:"Худи Balance Coffee, белый (S, M, L)",p:"3500"},{n:"Худи Balance Coffee, чёрный (S, M, L)",p:"3500"},
+    {n:"Стикер",p:"150"},{n:"Стикерпак",p:"250"},{n:"Открытка",p:"150"},
+    {n:"Кофе в зёрнах «Эфиопия Сидамо»",p:"950"},{n:"Зерно «Колумбия Декаф» 250 гр",p:"850"},
+    {n:"Термос BC",p:"2800"},{n:"Футболка BC",p:"2350"},
+    {n:"Дрип-кофе Гватемала, 1 шт",p:"90"},{n:"Дрип-кофе Кения, 10 шт",p:"850"},{n:"Дрип-кофе Кения, 1 шт",p:"90"},
+    {n:"Стикер Happy Balance to you",p:"200"},{n:"Футболки Happy Balance to you",p:"2550"},{n:"Шоппер Happy Balance to you",p:"1250"},
+    {n:"Шоппер Portraits",p:"1250"},{n:"Подарочные карты",p:"1500 / 3000 / 5000"},{n:"Бутылка для воды BC",p:"1250"},
+    {n:"Стикерпак «Мастерская»",p:"450"},{n:"Стикерпак Asia Special",p:"450"},{n:"Кружка Сити «Ростов-на-Дону»",p:"1850"},
+  ]},
+];
+
+const GLYPH = {
+  napitki:'<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-.5 1 .5 1.5 0 2.5M11 3c-.5 1 .5 1.5 0 2.5"/>',
+  zavtraki:'<ellipse cx="12" cy="13" rx="8" ry="6"/><circle cx="12" cy="13" r="2.6"/>',
+  lanchi:'<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 11c0-2 1-3 3-3s3 1 3 3"/>',
+  sendvichi:'<path d="M3 9l9-4 9 4-9 4-9-4Z"/><path d="M5 12l7 3 7-3"/>',
+  salaty:'<path d="M5 12c0-4 3-7 7-7s7 3 7 7"/><path d="M5 12h14a7 7 0 0 1-14 0Z"/><path d="M12 8v4"/>',
+  sneki:'<rect x="5" y="8" width="14" height="8" rx="2"/><path d="M9 8v8M13 8v8"/>',
+  deserty:'<path d="M4 19h16v-6a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v6Z"/><path d="M12 9V5"/><circle cx="12" cy="4" r="1"/>',
+  merch:'<path d="M6 8h9v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8Z"/><path d="M15 10h2a2 2 0 0 1 0 4h-2"/>',
+};
+const glyphSvg = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${GLYPH[id]||GLYPH.napitki}</svg>`;
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const catnav = document.getElementById("catnav");
+const menu = document.getElementById("menu");
+
+MENU.forEach(cat=>{
+  const chip = document.createElement("a");
+  chip.className="chip"; chip.href="#"+cat.id; chip.dataset.target=cat.id; chip.textContent=cat.title; chip.setAttribute("data-cur","");
+  catnav.appendChild(chip);
+
+  const sec = document.createElement("section");
+  sec.className="sec reveal"; sec.id=cat.id;
+  const cards = cat.items.map(it=>{
+    const note = it.note ? `<span class="note">${esc(it.note)}</span>` : "";
+    const thumb = it.img ? `<img src="${it.img}" alt="${esc(it.n)}" loading="lazy">` : glyphSvg(cat.id);
+    return `<div class="card" data-cur>
+      <div class="thumb">${thumb}</div>
+      <div class="info"><div class="nm">${esc(it.n)}${note}</div><div class="pr">${esc(it.p)}<span class="cur"> ₽</span></div></div>
+    </div>`;
+  }).join("");
+  sec.innerHTML = `<div class="sec-head"><h2>${esc(cat.title)}</h2><span class="count">${cat.items.length}</span></div><div class="menu-grid">${cards}</div>`;
+  menu.appendChild(sec);
+});
+
+const ro = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target);}})},{threshold:.06});
+document.querySelectorAll(".reveal").forEach(el=>ro.observe(el));
+
+const chips=[...document.querySelectorAll(".chip")];
+const secs=MENU.map(c=>document.getElementById(c.id));
+const spy=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;chips.forEach(c=>c.classList.toggle("active",c.dataset.target===id));}})},{rootMargin:"-45% 0px -50% 0px",threshold:0});
+secs.forEach(s=>spy.observe(s));
+
+(function(){
+  const fine=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if(!fine) return;
+  const dot=document.getElementById("dot"), ring=document.getElementById("ring");
+  document.body.classList.add("cursor-on");
+  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  const reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`;if(reduce){rx=mx;ry=my;ring.style.transform=`translate(${rx}px,${ry}px)`;}},{passive:true});
+  function loop(){rx+=(mx-rx)*0.18;ry+=(my-ry)*0.18;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop);}
+  if(!reduce) requestAnimationFrame(loop);
+  const sel='a,button,[data-cur],.card,.chip,.pill-btn';
+  document.addEventListener("mouseover",e=>{if(e.target.closest(sel)){ring.classList.add("hover");dot.classList.add("hide");}});
+  document.addEventListener("mouseout",e=>{if(e.target.closest(sel)){ring.classList.remove("hover");dot.classList.remove("hide");}});
+  addEventListener("mousedown",()=>ring.classList.add("click"));
+  addEventListener("mouseup",()=>ring.classList.remove("click"));
+  addEventListener("mouseleave",()=>{dot.style.opacity=0;ring.style.opacity=0;});
+  addEventListener("mouseenter",()=>{dot.style.opacity=1;ring.style.opacity=1;});
+})();
+</script>
+</body>
+</html>
